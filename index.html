@@ -1206,53 +1206,63 @@ function renderSlide() {
     return;
   }
 
-  // ---------------- SLIDE 4: TALLER Y SEGURIDAD ----------------
+ // ---------------- SLIDE 4: TALLER Y SEGURIDAD ----------------
   if (currentSlide === 3) {
-    const segSi = data.filter(d => d.seguridad === "SI").length;
-    const eqSi = data.filter(d => d.equipo === "SI").length;
-    const mecSi = data.filter(d => d.mecanismos === "SI").length;
-    const contPos = data.filter(d => d.contenidos === "DESTACADO" || d.contenidos === "MUY BUENO").length;
+    const validSeg = data.filter(d => d.seguridad && d.seguridad !== "SIN DATO");
+    const validEq = data.filter(d => d.equipo && d.equipo !== "SIN DATO");
+    const validMec = data.filter(d => d.mecanismos && d.mecanismos !== "SIN DATO");
+    const validCont = data.filter(d => d.contenidos && d.contenidos !== "SIN DATO");
+
+    const segSi = validSeg.filter(d => d.seguridad === "SI").length;
+    const eqSi = validEq.filter(d => d.equipo === "SI").length;
+    const mecSi = validMec.filter(d => d.mecanismos === "SI").length;
+    const contPos = validCont.filter(d => d.contenidos === "DESTACADO" || d.contenidos === "MUY BUENO").length;
+
+    const pSeg = pct(segSi, validSeg.length);
+    const pEq = pct(eqSi, validEq.length);
+    const pMec = pct(mecSi, validMec.length);
+    const pCont = pct(contPos, validCont.length);
 
     html = `
-      ${slideHeaderHtml("03 · Fortalezas Técnicas y de Taller", "Cultura de Seguridad, Equipo y Contenidos", "Indicadores transversales observados en el hacer práctico de los stands", `${total} evaluaciones`)}
+      ${slideHeaderHtml("03 · Fortalezas Técnicas y de Taller", "Cultura de Seguridad, Equipo y Contenidos", "Porcentajes calculados sobre registros con dato válido (excluyendo SIN DATO)", `${total} eval. totales`)}
       <div class="slide-body">
         <div class="grid-4" style="margin-bottom:20px;">
           <div class="card">
             <div class="kpi-label">Seguridad e Higiene</div>
-            <div class="kpi-value c-green">${pct(segSi, total)}%</div>
-            <div class="kpi-sub">${segSi} de ${total} con elementos</div>
+            <div class="kpi-value c-green">${pSeg}%</div>
+            <div class="kpi-sub">${segSi} de ${validSeg.length} con dato (${total - validSeg.length} sin dato)</div>
           </div>
           <div class="card">
             <div class="kpi-label">Trabajo en Equipo</div>
-            <div class="kpi-value c-accent">${pct(eqSi, total)}%</div>
-            <div class="kpi-sub">${eqSi} de ${total} organizados</div>
+            <div class="kpi-value c-accent">${pEq}%</div>
+            <div class="kpi-sub">${eqSi} de ${validEq.length} con dato (${total - validEq.length} sin dato)</div>
           </div>
           <div class="card">
             <div class="kpi-label">Mecanismos Activos</div>
-            <div class="kpi-value" style="color:var(--purple);">${pct(mecSi, total)}%</div>
-            <div class="kpi-sub">${mecSi} proyectos con movimiento</div>
+            <div class="kpi-value" style="color:var(--purple);">${pMec}%</div>
+            <div class="kpi-sub">${mecSi} de ${validMec.length} con dato (${total - validMec.length} sin dato)</div>
           </div>
           <div class="card">
             <div class="kpi-label">Contenidos (Dest./MB)</div>
-            <div class="kpi-value c-amber">${pct(contPos, total)}%</div>
-            <div class="kpi-sub">${contPos} evaluaciones sobresalientes</div>
+            <div class="kpi-value c-amber">${pCont}%</div>
+            <div class="kpi-sub">${contPos} de ${validCont.length} con dato (${total - validCont.length} sin dato)</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="kpi-label" style="margin-bottom:10px;">Lectura Pedagógica de Taller</div>
+          <div class="kpi-label" style="margin-bottom:10px;">Lectura Pedagógica de Taller (Base Válida)</div>
           <div class="progress-wrap">
             <div class="progress-row">
-              <div class="progress-head"><span>Cumplimiento de Elementos de Seguridad</span><span>${pct(segSi, total)}%</span></div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${pct(segSi,total)}%; background:var(--green);"></div></div>
+              <div class="progress-head"><span>Cumplimiento de Elementos de Seguridad</span><span>${pSeg}%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pSeg}%; background:var(--green);"></div></div>
             </div>
             <div class="progress-row">
-              <div class="progress-head"><span>Organización de Tareas y Trabajo Grupal</span><span>${pct(eqSi, total)}%</span></div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${pct(eqSi,total)}%; background:var(--accent);"></div></div>
+              <div class="progress-head"><span>Organización de Tareas y Trabajo Grupal</span><span>${pEq}%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pEq}%; background:var(--accent);"></div></div>
             </div>
             <div class="progress-row">
-              <div class="progress-head"><span>Aplicación Destacada / Muy Buena de Contenidos Curriculares</span><span>${pct(contPos, total)}%</span></div>
-              <div class="progress-bar"><div class="progress-fill" style="width:${pct(contPos,total)}%; background:var(--amber);"></div></div>
+              <div class="progress-head"><span>Aplicación Destacada / Muy Buena de Contenidos Curriculares</span><span>${pCont}%</span></div>
+              <div class="progress-bar"><div class="progress-fill" style="width:${pCont}%; background:var(--amber);"></div></div>
             </div>
           </div>
         </div>
