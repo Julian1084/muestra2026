@@ -1275,41 +1275,51 @@ function renderSlide() {
 
   // ---------------- SLIDE 5: DOCUMENTACIÓN TÉCNICA ----------------
   if (currentSlide === 4) {
-    const lam = countBy(data, d => d.laminas);
-    const cot = countBy(data, d => d.cotas);
-    const esc = countBy(data, d => d.escalas);
-    const inf = countBy(data, d => d.informe);
+    const validLam = data.filter(d => d.laminas && d.laminas !== "SIN DATO");
+    const lam = countBy(validLam, d => d.laminas);
+    const baseLam = validLam.length;
+
+    const validCot = data.filter(d => d.cotas && d.cotas !== "SIN DATO");
+    const cot = countBy(validCot, d => d.cotas);
+
+    const validEsc = data.filter(d => d.escalas && d.escalas !== "SIN DATO");
+    const esc = countBy(validEsc, d => d.escalas);
+
+    const validInf = data.filter(d => d.informe && d.informe !== "SIN DATO");
+    const inf = countBy(validInf, d => d.informe);
+
     const infMejorar = inf["PARA MEJORAR"] || 0;
     const noLam = (lam["NO UTILIZAN"] || 0) + (lam["NO"] || 0);
+    const sinDatoLam = total - baseLam;
 
     html = `
-      ${slideHeaderHtml("04 · El Desafío de la Documentación", "Láminas, Planos e Informe Técnico", "Brecha detectada entre la construcción del prototipo y su respaldo documental", "Punto clave de mejora")}
+      ${slideHeaderHtml("04 · El Desafío de la Documentación", "Láminas, Planos e Informe Técnico", "Gráfico y porcentajes calculados sin incluir SIN DATO", `${baseLam} eval. con dato de láminas`)}
       <div class="slide-body">
         <div class="grid-2">
           <div class="card">
-            <div class="kpi-label" style="margin-bottom:8px;">Estado de las Láminas (${total} eval.)</div>
+            <div class="kpi-label" style="margin-bottom:8px;">Estado de las Láminas (${baseLam} con dato${sinDatoLam ? ` · ${sinDatoLam} sin dato excluidos` : ""})</div>
             <div class="chart-box" style="height:260px;"><canvas id="chartLaminas"></canvas></div>
           </div>
           <div style="display:flex; flex-direction:column; gap:14px;">
             <div class="card">
               <div class="kpi-label">Informe Técnico "Para Mejorar"</div>
-              <div class="kpi-value c-red">${pct(infMejorar, total)}%</div>
-              <div class="kpi-sub">${infMejorar} de ${total} grupos presentaron informe insuficiente o ausente</div>
+              <div class="kpi-value c-red">${pct(infMejorar, validInf.length)}%</div>
+              <div class="kpi-sub">${infMejorar} de ${validInf.length} evaluaciones con dato de informe</div>
             </div>
             <div class="card">
               <div class="kpi-label">Lenguaje Gráfico (Cotas y Escalas)</div>
               <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px;">
                 <div>
-                  <strong style="font-size:1.3rem;" class="c-accent">${pct(cot["SI"]||0, total)}%</strong>
-                  <div class="kpi-sub">Tiene cotas (${cot["SI"]||0})</div>
+                  <strong style="font-size:1.3rem;" class="c-accent">${pct(cot["SI"]||0, validCot.length)}%</strong>
+                  <div class="kpi-sub">Tiene cotas (${cot["SI"]||0} de ${validCot.length})</div>
                 </div>
                 <div>
-                  <strong style="font-size:1.3rem;" class="c-accent">${pct(esc["SI"]||0, total)}%</strong>
-                  <div class="kpi-sub">Usa escalas/persp. (${esc["SI"]||0})</div>
+                  <strong style="font-size:1.3rem;" class="c-accent">${pct(esc["SI"]||0, validEsc.length)}%</strong>
+                  <div class="kpi-sub">Usa escalas/persp. (${esc["SI"]||0} de ${validEsc.length})</div>
                 </div>
               </div>
               <p style="font-size:0.83rem; color:var(--text-muted); margin-top:10px;">
-                ⚠️ El <strong>${pct(noLam, total)}%</strong> no presentó láminas o las presentó poco prolijas.
+                ⚠️ El <strong>${pct(noLam, baseLam)}%</strong> de los registros con dato no utilizó láminas o no fueron prolijas.
               </p>
             </div>
           </div>
@@ -1319,9 +1329,9 @@ function renderSlide() {
     `;
     container.innerHTML = html;
     renderDoughnutChart("chartLaminas",
-      ["Prolijas (SÍ)", "No utilizan", "No prolijas", "Sin dato"],
-      [lam["SI"]||0, lam["NO UTILIZAN"]||0, lam["NO"]||0, lam["SIN DATO"]||0],
-      ["#10b981", "#f59e0b", "#ef4444", "#64748b"]
+      ["Prolijas (SÍ)", "No utilizan", "No prolijas"],
+      [lam["SI"]||0, lam["NO UTILIZAN"]||0, lam["NO"]||0],
+      ["#10b981", "#f59e0b", "#ef4444"]
     );
     return;
   }
